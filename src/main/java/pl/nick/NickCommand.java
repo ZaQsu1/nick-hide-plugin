@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class NickCommand implements CommandExecutor, TabCompleter {
 
@@ -42,14 +43,16 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
         switch (args[1].toLowerCase()) {
             case "hide" -> {
+                UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setHidden(target.getUniqueId(), true);
-                refresher.refresh(target);
-                sender.sendMessage(Component.text(target.getName() + " is now hidden as ???.", NamedTextColor.GREEN));
+                refresher.refresh(target, before);
+                sender.sendMessage(Component.text("The player is now hidden as " + NickManager.HIDDEN_NAME + ".", NamedTextColor.GREEN));
             }
             case "reveal" -> {
+                UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setHidden(target.getUniqueId(), false);
-                refresher.refresh(target);
-                sender.sendMessage(Component.text(target.getName() + " has been revealed.", NamedTextColor.GREEN));
+                refresher.refresh(target, before);
+                sender.sendMessage(Component.text("The player has been revealed.", NamedTextColor.GREEN));
             }
             case "change" -> {
                 if (args.length < 3) {
@@ -63,15 +66,22 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
 
+                if (nick.isBlank() || nickManager.isRealName(nick)) {
+                    sender.sendMessage(Component.text("This nick is empty or belongs to a real player.", NamedTextColor.RED));
+                    return true;
+                }
+
+                UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setNick(target.getUniqueId(), nick);
-                refresher.refresh(target);
-                sender.sendMessage(Component.text(target.getName() + " now has the nick: " + nick, NamedTextColor.GREEN));
+                refresher.refresh(target, before);
+                sender.sendMessage(Component.text("The player now has the nick: " + nick, NamedTextColor.GREEN));
             }
             case "reset" -> {
+                UUID before = nickManager.wireId(target.getUniqueId());
                 nickManager.setNick(target.getUniqueId(), null);
                 nickManager.setHidden(target.getUniqueId(), false);
-                refresher.refresh(target);
-                sender.sendMessage(Component.text("Default nick and visibility have been restored for player " + target.getName() + ".", NamedTextColor.GREEN));
+                refresher.refresh(target, before);
+                sender.sendMessage(Component.text("Default nick and visibility have been restored.", NamedTextColor.GREEN));
             }
             default -> sender.sendMessage(Component.text("Usage: /nick <player> <hide|reveal|change|reset> [new_nick]", NamedTextColor.YELLOW));
         }

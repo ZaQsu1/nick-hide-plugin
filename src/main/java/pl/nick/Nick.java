@@ -19,11 +19,15 @@ public class Nick extends JavaPlugin {
     public void onEnable() {
         PacketEvents.getAPI().init();
         nickManager = new NickManager(this);
+        NameScrubber scrubber = new NameScrubber(nickManager);
+        for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) {
+            nickManager.rememberName(online.getUniqueId(), online.getName());
+        }
         NickRefresher refresher = new NickRefresher(this, nickManager);
         getCommand("nick").setExecutor(new NickCommand(nickManager, refresher));
-        getServer().getPluginManager().registerEvents(new PlayerListener(nickManager), this);
+        getServer().getPluginManager().registerEvents(new PlayerListener(this, nickManager, scrubber), this);
         getServer().getPluginManager().registerEvents(new PingListener(nickManager), this);
-        PacketEvents.getAPI().getEventManager().registerListener(new PacketNickListener(nickManager));
+        PacketEvents.getAPI().getEventManager().registerListener(new PacketNickListener(nickManager, scrubber));
     }
 
     @Override

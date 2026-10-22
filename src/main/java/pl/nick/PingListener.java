@@ -1,14 +1,12 @@
 package pl.nick;
 
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.bukkit.Bukkit.getServer;
+import java.util.UUID;
 
 public class PingListener implements Listener {
 
@@ -29,11 +27,11 @@ public class PingListener implements Listener {
         List<PaperServerListPingEvent.ListedPlayerInfo> result = new ArrayList<>();
 
         for (PaperServerListPingEvent.ListedPlayerInfo info : listed) {
-            Player online = getServer().getPlayer(info.id());
-
-            if (online != null) {
-                String display = nickManager.getDisplay(online);
-                result.add(new PaperServerListPingEvent.ListedPlayerInfo(display, info.id()));
+            UUID id = info.id();
+            if (nickManager.isDisguised(id)) {
+                // The ping sample exposes the UUID as well, so it is replaced with the fake one.
+                result.add(new PaperServerListPingEvent.ListedPlayerInfo(
+                        nickManager.displayFor(id, info.name()), nickManager.fakeUuid(id)));
             } else {
                 result.add(info);
             }
