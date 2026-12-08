@@ -6,7 +6,7 @@
 
     <groupId>pl</groupId>
     <artifactId>nick</artifactId>
-    <version>1.1.4</version>
+    <version>1.2</version>
     <packaging>jar</packaging>
 
     <name>nick</name>
@@ -48,6 +48,9 @@
                                 <relocation>
                                     <pattern>net.kyori.adventure.nbt</pattern>
                                     <shadedPattern>pl.nick.libs.kyori.adventure.nbt</shadedPattern>
+                                    <excludes>
+                                        <exclude>net.kyori.adventure.nbt.api.*</exclude>
+                                    </excludes>
                                 </relocation>
                             </relocations>
                         </configuration>
@@ -55,6 +58,12 @@
                 </executions>
             </plugin>
         </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
     </build>
 
     <repositories>
@@ -79,7 +88,7 @@
         <dependency>
             <groupId>com.github.retrooper</groupId>
             <artifactId>packetevents-spigot</artifactId>
-            <version>2.12.1</version>
+            <version>2.15.0</version>
         </dependency>
     </dependencies>
 </project>
