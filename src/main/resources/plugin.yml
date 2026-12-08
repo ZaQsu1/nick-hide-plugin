@@ -1,15 +1,15 @@
 name: nick
-version: '1.1.4'
+version: '${project.version}'
 
 main: pl.nick.Nick
 api-version: '1.21'
 
 authors: [ ZaQsu ]
-website: [ https://zaqsu.pl]
+website: https://zaqsu.pl
 
 commands:
   nick:
-    usage: /<command> <player> <hide|reveal|change|reset> [new_nick]
+    usage: /<command> <player> <hide/reveal/change/reset> [new_nick]
 
 permissions:
   nick.admin:
